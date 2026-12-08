@@ -1,0 +1,42 @@
+package io.github.bandirajesh.servicepulse;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class ServiceApiTest {
+    @Autowired MockMvc mvc;
+    @Autowired com.fasterxml.jackson.databind.ObjectMapper json;
+    @Test void registerHeartbeatAndRead() throws Exception {
+        String response = mvc.perform(post("/api/v1/services").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"api-test\",\"timeoutSeconds\":30}"))
+                .andExpect(status().isCreated()).andExpect(header().exists("Location"))
+                .andExpect(jsonPath("$.state").value("UP")).andReturn().getResponse().getContentAsString();
+        String id = json.readTree(response).get("id").asText();
+        mvc.perform(post("/api/v1/services/{id}/heartbeats", id)).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/services/{id}", id)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("api-test"));
+        mvc.perform(get("/api/v1/services")).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/incidents")).andExpect(status().isOk());
+    }
+    @Test void rejectsInvalidInput() throws Exception {
+        mvc.perform(post("/api/v1/services").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\" \",\"timeoutSeconds\":0}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/api/v1/services/not-a-uuid")).andExpect(status().isBadRequest());
+    }
+    @Test void unknownServiceReturns404() throws Exception {
+        mvc.perform(get("/api/v1/services/{id}", UUID.randomUUID())).andExpect(status().isNotFound());
+    }
+    @Test void healthIsAvailable() throws Exception {
+        mvc.perform(get("/actuator/health")).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("UP"));
+    }
+}
