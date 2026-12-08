@@ -53,6 +53,11 @@ public class HeartbeatRegistry {
 
     public synchronized ServiceView get(UUID id) { return view(require(id), clock.instant()); }
 
+    public synchronized void delete(UUID id) {
+        require(id);
+        registrations.remove(id);
+    }
+
     public synchronized List<ServiceView> list() {
         Instant now = clock.instant();
         return registrations.values().stream().map(r -> view(r, now))

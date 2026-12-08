@@ -36,6 +36,16 @@ class ServiceApiTest {
     @Test void unknownServiceReturns404() throws Exception {
         mvc.perform(get("/api/v1/services/{id}", UUID.randomUUID())).andExpect(status().isNotFound());
     }
+    @Test void deleteRemovesServiceAndRejectsFurtherRequestsForItsId() throws Exception {
+        String location = mvc.perform(post("/api/v1/services").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"retired-service\",\"timeoutSeconds\":30}"))
+                .andExpect(status().isCreated()).andReturn().getResponse().getHeader("Location");
+
+        mvc.perform(delete(location)).andExpect(status().isNoContent()).andExpect(content().string(""));
+        mvc.perform(get(location)).andExpect(status().isNotFound());
+        mvc.perform(post(location + "/heartbeats")).andExpect(status().isNotFound());
+        mvc.perform(delete(location)).andExpect(status().isNotFound());
+    }
     @Test void healthIsAvailable() throws Exception {
         mvc.perform(get("/actuator/health")).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("UP"));
     }

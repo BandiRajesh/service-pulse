@@ -37,6 +37,19 @@ class HeartbeatRegistryTest {
         registry.register("a", 1); registry.register("b", 1);
         assertThatThrownBy(() -> registry.register("c", 1)).hasMessageContaining("503");
     }
+    @Test void deletingAStaleServiceRemovesItsIncidentAndFreesCapacityAndName() {
+        var deleted = registry.register("orders", 1);
+        var remaining = registry.register("billing", 30);
+        when(clock.instant()).thenReturn(start.plusSeconds(1));
+        assertThat(registry.incidents()).extracting(HeartbeatRegistry.ServiceView::id).containsExactly(deleted.id());
+        assertThatThrownBy(() -> registry.register("shipping", 30)).hasMessageContaining("503");
+
+        registry.delete(deleted.id());
+
+        assertThat(registry.incidents()).isEmpty();
+        assertThat(registry.list()).extracting(HeartbeatRegistry.ServiceView::id).containsExactly(remaining.id());
+        assertThat(registry.register("ORDERS", 30).id()).isNotEqualTo(deleted.id());
+    }
     @Test void rejectsUnknownService() {
         assertThatThrownBy(() -> registry.heartbeat(UUID.randomUUID())).hasMessageContaining("404");
     }

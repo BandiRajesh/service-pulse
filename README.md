@@ -42,6 +42,7 @@ curl http://localhost:8080/api/v1/incidents
 | `POST /api/v1/services` | 201 and Location; unique trimmed name, timeout 1–86400 seconds |
 | `POST /api/v1/services/{id}/heartbeats` | 200; refreshes server-received time and recovers stale service |
 | `GET /api/v1/services/{id}` | Current service state; 404 for unknown ID |
+| `DELETE /api/v1/services/{id}` | 204 with no body; removes the registration and frees its name and capacity; 404 for unknown ID |
 | `GET /api/v1/services` | Snapshot sorted by name |
 | `GET /api/v1/incidents` | Current stale services, computed at read time |
 
@@ -66,7 +67,7 @@ GitHub Actions updates; updates are not automatically merged.
 
 All registrations disappear on restart. Registry capacity and single-process
 locking intentionally bound this first slice; there is no persistence, pagination,
-service deletion, authentication, distributed coordination, or alert delivery.
+authentication, distributed coordination, or alert delivery.
 Do not expose it publicly without access controls. See [ROADMAP.md](ROADMAP.md)
 for acceptance criteria and the direction toward OpenTelemetry and incident
 management. See [AI_USAGE.md](AI_USAGE.md) for transparent AI assistance and

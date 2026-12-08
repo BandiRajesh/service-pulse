@@ -6,7 +6,7 @@ the companion LedgerFlow focuses on accounting consistency.
 
 - [x] Heartbeat registration, stale detection, recovery, bounded registry, API validation.
 - [x] Deterministic expiry, concurrency, and HTTP tests; Java 21 Maven CI.
-- [ ] Registration lifecycle: add deletion with 404 behavior and capacity-recovery tests.
+- [x] Registration deletion with 404 behavior and capacity-recovery tests.
 - [ ] Durable PostgreSQL registry: versioned migrations, Testcontainers restart
   and concurrency tests, and compatibility with the current HTTP contract.
 - [ ] Durable incident lifecycle: open once on expiry, resolve on heartbeat,
