@@ -33,6 +33,15 @@ class ServiceApiTest {
                 .andExpect(status().isBadRequest());
         mvc.perform(get("/api/v1/services/not-a-uuid")).andExpect(status().isBadRequest());
     }
+    @Test void rejectsFractionalTimeoutWithoutRegisteringTheService() throws Exception {
+        mvc.perform(post("/api/v1/services").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"timeout-validation\",\"timeoutSeconds\":1.9}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/v1/services").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"timeout-validation\",\"timeoutSeconds\":2}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.timeoutSeconds").value(2));
+    }
     @Test void unknownServiceReturns404() throws Exception {
         mvc.perform(get("/api/v1/services/{id}", UUID.randomUUID())).andExpect(status().isNotFound());
     }

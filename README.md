@@ -39,7 +39,7 @@ curl http://localhost:8080/api/v1/incidents
 
 | Request | Behavior |
 | --- | --- |
-| `POST /api/v1/services` | 201 and Location; unique trimmed name, timeout 1–86400 seconds |
+| `POST /api/v1/services` | 201 and Location; unique trimmed name, timeout 1–86400 whole seconds |
 | `POST /api/v1/services/{id}/heartbeats` | 200; refreshes server-received time and recovers stale service |
 | `GET /api/v1/services/{id}` | Current service state; 404 for unknown ID |
 | `DELETE /api/v1/services/{id}` | 204 with no body; removes the registration and frees its name and capacity; 404 for unknown ID |
@@ -48,6 +48,7 @@ curl http://localhost:8080/api/v1/incidents
 
 Names are unique ignoring case. Duplicate names return 409, invalid requests
 return 400, and exceeding `PULSE_MAX_SERVICES` (default 1000) returns 503.
+Use an integer JSON number for `timeoutSeconds`. Decimal numbers return 400.
 A service is STALE when current time is **at or past** lastSeen + timeout.
 An incident here is a current state, not a durable incident history.
 
