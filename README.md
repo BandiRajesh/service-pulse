@@ -49,6 +49,7 @@ curl http://localhost:8080/api/v1/incidents
 Names are unique ignoring case. Duplicate names return 409, invalid requests
 return 400, and exceeding `PULSE_MAX_SERVICES` (default 1000) returns 503.
 Use an integer JSON number for `timeoutSeconds`. Decimal numbers return 400.
+Send one JSON object per registration. Extra JSON values return 400.
 A service is STALE when current time is **at or past** lastSeen + timeout.
 An incident here is a current state, not a durable incident history.
 

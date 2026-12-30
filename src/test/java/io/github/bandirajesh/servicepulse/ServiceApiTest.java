@@ -42,6 +42,15 @@ class ServiceApiTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.timeoutSeconds").value(2));
     }
+    @Test void rejectsTrailingJsonWithoutRegisteringTheService() throws Exception {
+        String registration = "{\"name\":\"trailing-json-test\",\"timeoutSeconds\":30}";
+        mvc.perform(post("/api/v1/services").contentType(MediaType.APPLICATION_JSON)
+                .content(registration + " {}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/v1/services").contentType(MediaType.APPLICATION_JSON)
+                .content(registration + " \n"))
+                .andExpect(status().isCreated());
+    }
     @Test void unknownServiceReturns404() throws Exception {
         mvc.perform(get("/api/v1/services/{id}", UUID.randomUUID())).andExpect(status().isNotFound());
     }
